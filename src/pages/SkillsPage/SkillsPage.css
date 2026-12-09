@@ -1,4 +1,5 @@
 .skills-deck {
+  isolation: isolate;
   overflow: clip;
   color: #f7f9ff;
   background: radial-gradient(ellipse at 50% 25%, #172952, #0a0d16 70%);
@@ -54,32 +55,22 @@
 .skills-card-heading h2 { font-size: clamp(.94rem, 2.5vw, 1.25rem); letter-spacing: -.02em; }
 .skills-card-content { color: #e1e9fc; font-size: clamp(.76rem, 1.5vw, .95rem); line-height: 1.35; overflow-wrap: anywhere; }
 
-.skills-deck-animated { min-height: 390svh; }
-.skills-deck-animated .skills-stage {
-  position: sticky;
-  top: calc(3.7rem + 1px);
-  min-height: calc(100svh - 3.7rem - 1px);
-  padding-block: 1.25rem;
-}
 .skills-deck-animated .skills-scroll-hint { display: block; margin-top: .65rem; color: #bfcef3; }
 .skills-deck-animated .skills-card-stack {
-  --card-width: clamp(9rem, 32vw, 13.5rem);
+  --card-width: clamp(10rem, 36vw, 15rem);
+  --card-gap: clamp(1rem, 4vh, 2.5rem);
   position: relative;
   display: block;
-  height: calc(var(--card-width) * 1.4 + 2.5rem);
+  height: calc((var(--card-width) * 1.4 + var(--card-gap)) * var(--card-count));
   margin: 2.5rem auto 0;
 }
 .skills-deck-animated .skills-card {
   position: absolute;
-  inset: auto auto 0 50%;
+  inset: 0 auto auto 50%;
   width: var(--card-width);
-  z-index: var(--card-layer, var(--card-order));
-  opacity: calc(1 - var(--card-dim, 0));
+  z-index: var(--card-order);
   transform:
-    translate(
-      calc(-50% + var(--card-edge) * 3px * (1 - var(--card-open, 0)) + var(--card-push, 0) * min(44vw, 24rem)),
-      calc(var(--card-depth) * 2px * (1 - var(--card-open, 0)) - var(--card-open, 0) * 1.5rem)
-    )
+    translate(-50%, var(--card-offset, calc(var(--card-depth) * 2px)))
     perspective(55rem) rotateY(var(--card-spin, 0deg));
   transform-style: preserve-3d;
 }

@@ -2,10 +2,6 @@ import { useLayoutEffect, useRef } from "react";
 import { skills } from "../../skills";
 import "./SkillsPage.css";
 
-function edgeOffset(index) {
-  return Math.ceil(index / 2) * (index % 2 ? -1 : 1);
-}
-
 function ease(value) {
   return value * value * (3 - 2 * value);
 }
@@ -15,35 +11,31 @@ export default function SkillsPage() {
 
   useLayoutEffect(() => {
     const deck = deckRef.current;
-    const stage = deck.firstElementChild;
+    const stack = deck.querySelector(".skills-card-stack");
     const cards = Array.from(deck.querySelectorAll(".skills-card"));
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 20rem)");
     let frame = null;
 
     function update() {
       frame = null;
-      const start = parseFloat(window.getComputedStyle(stage).top);
-      const distance = deck.offsetHeight - stage.offsetHeight;
-      if (distance <= 0) return;
-      const progress = Math.min(1, Math.max(0, (start - deck.getBoundingClientRect().top) / distance));
-      const position = progress * cards.length;
+      const { top } = stack.getBoundingClientRect();
+      const stride = stack.offsetHeight / cards.length;
+      if (stride <= 0) return;
 
-      const current = Math.min(cards.length - 1, Math.floor(position));
-      const step = position - current;
-      const opening = ease(Math.min(1, step * 3));
-      const closing = ease(Math.max(0, step * 3 - 2));
-      const amount = opening - closing;
+      // Start with a closed deck even when the introduction fits on screen.
+      const viewportHeight = window.innerHeight;
+      const trigger = Math.min(top + window.scrollY, viewportHeight * .55);
+      const remainingScroll = document.documentElement.scrollHeight - viewportHeight;
+      const distance = Math.max(1, Math.min(stride * cards.length, remainingScroll - (top + window.scrollY - trigger)));
+      const position = Math.max(0, (trigger - top) / distance * cards.length);
+      let opened = 0;
 
       cards.forEach((card, index) => {
-        const active = index === current;
-        const direction = current === 0 || current === cards.length - 1
-          ? Math.sign(edgeOffset(index) - edgeOffset(current))
-          : Math.sign(index - current);
-        card.style.setProperty("--card-open", String(active ? amount : 0));
-        card.style.setProperty("--card-spin", `${active ? (opening + closing) * 360 : 0}deg`);
-        card.style.setProperty("--card-push", String(active ? 0 : direction * amount));
-        card.style.setProperty("--card-dim", String(active ? 0 : amount));
-        card.style.setProperty("--card-layer", String(active && amount > 0 ? cards.length + 1 : cards.length - index));
+        const amount = ease(Math.min(1, Math.max(0, (position - index) / .8)));
+        card.style.setProperty("--card-open", String(amount));
+        card.style.setProperty("--card-spin", `${amount * 360}deg`);
+        card.style.setProperty("--card-offset", `${opened * stride + (index - opened) * 2}px`);
+        opened += amount;
       });
     }
 
@@ -76,11 +68,10 @@ export default function SkillsPage() {
         <div className="skills-stage-inner">
           <h1 id="skills-title">Technical Skills</h1>
           <p className="skills-scroll-hint">Scroll through the deck <span aria-hidden="true">↓</span></p>
-          <ul className="skills-card-stack">
+          <ul className="skills-card-stack" style={{ "--card-count": skills.length }}>
             {skills.map(([name, icon, stack], index) => (
               <li className="skills-card" key={name} style={{
                 "--card-depth": index,
-                "--card-edge": edgeOffset(index),
                 "--card-order": skills.length - index,
               }}>
                 <div className="skills-card-face">

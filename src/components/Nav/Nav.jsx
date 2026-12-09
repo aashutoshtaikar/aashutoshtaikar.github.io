@@ -13,7 +13,6 @@ export default function Nav() {
           <Link to="/#experience">Experience</Link>
           <NavLink to="/skills" aria-label="Technical Skills">
             <span className="nav-skills-full">Technical Skills</span>
-            <span className="nav-skills-short" aria-hidden="true">Skills</span>
           </NavLink>
           <NavLink to="/projects">Projects</NavLink>
           <Link to="/#contact">Contact</Link>
