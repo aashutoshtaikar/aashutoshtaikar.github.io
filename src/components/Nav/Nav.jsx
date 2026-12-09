@@ -15,6 +15,7 @@ export default function Nav() {
             <span className="nav-skills-full">Technical Skills</span>
           </NavLink>
           <NavLink to="/projects">Projects</NavLink>
+          <NavLink to="/apps">Apps</NavLink>
           <Link to="/#contact">Contact</Link>
         </div>
       </nav>

@@ -1,0 +1,108 @@
+.jot-page {
+  width: min(100% - 2rem, 88rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3rem) 0 3rem;
+}
+
+.jot-header { margin-bottom: 1.1rem; }
+.jot-header h1 { font-size: clamp(2.55rem, 7vw, 4.5rem); letter-spacing: -.065em; line-height: 1; }
+.jot-header p { margin-top: .55rem; color: var(--muted); line-height: 1.5; }
+
+.jot-workspace {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  height: clamp(27rem, 72svh, 52rem);
+  border: 1px solid #d5deec;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: #f0f4fa;
+}
+
+.jot-toolbar {
+  display: grid;
+  align-content: start;
+  gap: .25rem;
+  padding: .65rem .4rem;
+  overflow: auto;
+  border-right: 1px solid #d5deec;
+}
+
+.jot-toolbar button {
+  display: flex;
+  align-items: center;
+  gap: .36rem;
+  min-height: 2.5rem;
+  padding: .35rem .28rem;
+  border: 1px solid transparent;
+  border-radius: .48rem;
+  background: transparent;
+  color: #293655;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 650;
+}
+
+.jot-toolbar button svg { flex: 0 0 auto; }
+.jot-toolbar button:hover { background: #e4ebf7; }
+.jot-toolbar button[aria-pressed="true"] { background: #dce8ff; border-color: #b7cdf8; color: #193f86; }
+.jot-toolbar button:focus-visible { outline-offset: -2px; }
+.jot-tool-divider { border-top: 1px solid #d5deec; margin: .2rem .25rem; }
+.jot-viewport { overflow: auto; overflow-anchor: none; background: #eef2f8; }
+.jot-viewport:focus-visible { outline-offset: -3px; }
+.jot-canvas { display: block; max-width: none; background: #fdfdff; cursor: crosshair; touch-action: none; }
+.jot-tool-text, .jot-text-editor { cursor: text; }
+.jot-tool-pan, .jot-tool-pan :is(rect, ellipse, polygon, line, circle, polyline, .jot-label) { cursor: grab; }
+.jot-tool-pan:active, .jot-tool-pan:active :is(rect, ellipse, polygon, line, circle, polyline, .jot-label) { cursor: grabbing; }
+.jot-tool-select { cursor: default; }
+
+.jot-item > :is(rect, ellipse, polygon, line, circle, polyline) {
+  fill: #e7efff;
+  stroke: #274d8d;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  cursor: text;
+}
+
+.jot-item :is(line, polyline) { fill: none; }
+.jot-item-pen > circle { fill: #274d8d; }
+.jot-item > .jot-selection { fill: none; stroke: #3476e4; stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.jot-tool-select .jot-item, .jot-tool-select .jot-item > *, .jot-tool-select .jot-label { cursor: move; }
+.jot-tool-eraser .jot-item, .jot-tool-eraser .jot-item > *, .jot-tool-eraser .jot-label { cursor: crosshair; }
+.jot-preview { opacity: .6; pointer-events: none; }
+.jot-preview > * { pointer-events: none; }
+.jot-label { pointer-events: none; }
+.jot-item-text .jot-label { pointer-events: auto; cursor: text; }
+.jot-text-editor textarea, .jot-label-content {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: .25rem;
+  border-radius: .3rem;
+  color: #182a4a;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 500 .875rem/1.25 system-ui, sans-serif;
+}
+
+.jot-label-content { display: grid; align-content: safe center; overflow: hidden; }
+.jot-text-editor textarea {
+  display: block;
+  border: 1px solid #8cb3f4;
+  background: #fff;
+  resize: none;
+  outline-offset: -2px;
+  touch-action: auto;
+}
+.jot-item-text :is(textarea, .jot-label-content) { text-align: left; }
+.jot-item-text .jot-label-content { align-content: start; }
+
+@media (max-width: 35rem) {
+  .jot-page { width: calc(100% - 1rem); }
+  .jot-workspace { grid-template-columns: 4rem minmax(0, 1fr); height: clamp(26rem, 66svh, 40rem); }
+  .jot-toolbar { padding: .35rem .25rem; }
+  .jot-toolbar button { flex-direction: column; gap: .1rem; padding: .25rem .1rem; font-size: .65rem; text-align: center; }
+}

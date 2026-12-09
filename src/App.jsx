@@ -4,6 +4,8 @@ import Nav from "./components/Nav/Nav";
 import HomePage from "./pages/HomePage/HomePage";
 import ProjectsPage from "./pages/ProjectsPage/ProjectsPage";
 import SkillsPage from "./pages/SkillsPage/SkillsPage";
+import AppsPage from "./pages/AppsPage/AppsPage";
+import Jotboard from "./myapps/jotboard/Jotboard";
 import "./App.css";
 
 function PageEffects() {
@@ -56,6 +58,8 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/projects/:category?" element={<ProjectsPage />} />
           <Route path="/skills" element={<SkillsPage />} />
+          <Route path="/apps" element={<AppsPage />} />
+          <Route path="/apps/jotboard" element={<Jotboard />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>
