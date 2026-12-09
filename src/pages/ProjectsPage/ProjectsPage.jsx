@@ -1,62 +1,36 @@
-import { useEffect, useState } from "react";
+import { NavLink, useParams } from "react-router-dom";
 import data from "../../data.json";
-import Sidebar from "../../components/Sidebar/Sidebar";
-import Content from "../../components/Content/Content";
-import "./ProjectsPage.scss";
 import Project from "../../components/Project/Project";
-import { useParams } from "react-router-dom";
 
-const ProjectsPage = () => {
+const categoryLabels = { cpp: "C/C++", web: "Java & Go", misc: "Miscellaneous" };
+
+export default function ProjectsPage() {
   const { category } = useParams();
-
-  const [projectsCategory, setProjectsCategory] = useState();
-
-  const getProjectsByCategory = () => {
-    const projectsCategory = data.projectsPage.find(
-      (p) => p.category === category
-    );
-    return projectsCategory;
-  };
-
-  useEffect(() => {
-    if (category) {
-      setProjectsCategory(getProjectsByCategory());
-    } else {
-      let projectsCategory = {
-        id: 0,
-        title: "All",
-        category: "all",
-        projects: [],
-      };
-
-      let idCount = 0;
-      data.projectsPage.forEach((p) => {
-        p.projects.forEach((pro) => {
-          projectsCategory.projects.push({ ...pro, id: idCount });
-          idCount++;
-        });
-      });
-      setProjectsCategory(projectsCategory);
-    }
-  }, [category]);
+  const groups = category ? data.projectsPage.filter((group) => group.category === category) : data.projectsPage;
 
   return (
-    <section id="projects">
-      <header>
-        <h2>Projects - {projectsCategory?.title}</h2>
+    <div className="section projects-page">
+      <header className="projects-heading">
+        <h1>Projects.</h1>
+        <p>Work in parallel computing, distributed systems, and embedded hardware.</p>
       </header>
-
-      <div className="projects-content">
-        <Sidebar />
-
-        <Content>
-          {projectsCategory?.projects?.map((p) => (
-            <Project project={p} key={p.id} />
-          ))}
-        </Content>
-      </div>
-    </section>
+      <nav className="filters" aria-label="Project categories">
+        <NavLink to="/projects" end>All projects</NavLink>
+        {data.projectsPage.map((group) => (
+          <NavLink key={group.category} to={`/projects/${group.category}`}>
+            {categoryLabels[group.category]}
+          </NavLink>
+        ))}
+      </nav>
+      {groups.length === 0 && <p>Choose a category above to browse projects.</p>}
+      {groups.map((group) => (
+        <section className="project-group" key={group.category}>
+          <h2>{categoryLabels[group.category]}</h2>
+          <div className="project-grid">
+            {group.projects.map((project) => <Project key={project.link} project={project} />)}
+          </div>
+        </section>
+      ))}
+    </div>
   );
-};
-
-export default ProjectsPage;
+}
