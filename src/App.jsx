@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./components/Nav/Nav";
 import HomePage from "./pages/HomePage/HomePage";
 import ProjectsPage from "./pages/ProjectsPage/ProjectsPage";
+import SkillsPage from "./pages/SkillsPage/SkillsPage";
 import "./App.css";
 
 function PageEffects() {
@@ -54,6 +55,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/projects/:category?" element={<ProjectsPage />} />
+          <Route path="/skills" element={<SkillsPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>

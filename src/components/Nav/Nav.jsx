@@ -11,6 +11,10 @@ export default function Nav() {
         <div className="nav-links">
           <Link to="/#about">About</Link>
           <Link to="/#experience">Experience</Link>
+          <NavLink to="/skills" aria-label="Technical Skills">
+            <span className="nav-skills-full">Technical Skills</span>
+            <span className="nav-skills-short" aria-hidden="true">Skills</span>
+          </NavLink>
           <NavLink to="/projects">Projects</NavLink>
           <Link to="/#contact">Contact</Link>
         </div>

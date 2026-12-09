@@ -2,61 +2,64 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import Project from "../../components/Project/Project";
 import data from "../../data.json";
+import { skills } from "../../skills";
 
 const featured = data.projectsPage.map(({ title, projects }) => ({ title, project: projects[0] }));
-const skills = [
-  ["Languages", "processor", "Java, TypeScript, JavaScript, SQL, C/C++, Python, Bash"],
-  ["Frameworks & libraries", "memory", "Spring Boot, Spring MVC, Spring Security, Spring Data JPA, Hibernate, Angular, React, Node.js, Express"],
-  ["Cloud & infrastructure", "server", "AWS (EC2, ECS, S3, Lambda), Docker, Kubernetes, Helm, CloudFormation"],
-  ["Build & delivery", "battery", "Git, Maven, Jenkins, Ansible, Concourse CI, AWS CodePipeline, GitHub Actions"],
-  ["Data stores", "drive", "Oracle, PostgreSQL, MySQL, SQL Server, MongoDB, Redis"],
-  ["Identity & testing", "lock", "Auth0, OIDC, OAuth 2.0, SAML, JUnit, Mockito, Jasmine, Karma"],
-];
 const experience = [
   {
     company: "Fitch Learning",
+    logo: "fitch-learning.png",
     role: "Senior Software Engineer",
     period: "Dec 2025 – Present",
     description: "Modernize enterprise learning and certification applications. Designed the move from Okta to Auth0, integrated single sign-on, and led deployment automation work during the platform migration.",
   },
   {
     company: "Moody’s Analytics",
+    logo: "moodys.svg",
+    darkLogoBackground: true,
     role: "Senior Software Engineer",
     period: "Oct 2022 – Dec 2025",
     description: "Led the redesign of an enterprise exam-booking platform across the booking interface and Java/Spring APIs. Built the Datahub application with an Angular front end and role-based access to business data.",
   },
   {
     company: "Deloitte Consulting LLP",
+    logo: "deloitte.png",
     role: "Java Developer Solution Specialist",
     period: "Aug 2021 – Jan 2022",
     description: "Built and maintained web services, interfaces, and batch jobs for a benefits portal used to review documents and process applications.",
   },
   {
     company: "Marlabs Inc.",
+    logo: "marlabs.png",
     role: "Software Application Developer",
     period: "Oct 2019 – Aug 2021",
     description: "Built reusable Angular components for Nationwide’s centralized notifications system and provisioned AWS infrastructure with CloudFormation. On the real estate investment portal, helped build four Spring Boot microservices and set up reusable Concourse CI tasks.",
   },
   {
     company: "Marlabs Inc.",
+    logo: "marlabs.png",
     role: "Programmer/Analyst",
     period: "Jun 2019 – Oct 2019",
     description: "Built Spring Boot and Hibernate services for an inventory and client management system, configured Jenkins pipelines, and helped deploy containerized services on AWS EC2 and ECS.",
   },
   {
     company: "ON Semiconductor",
+    logo: "onsemi.svg",
     role: "Technology Reliability (Programmer) Intern",
     period: "Jun 2018 – Sep 2018",
     description: "Built a Spring MVC and AngularJS application to automate semiconductor reliability testing, with instrument controls, safety checks, and Excel exports for test results.",
   },
   {
     company: "Oregon State University",
+    logo: "oregon-state.svg",
+    darkLogoBackground: true,
     role: "Graduate Teaching Assistant, Introduction to Parallel Programming",
     period: "Mar 2018 – Jun 2018",
     description: "Coached students during office hours and project reviews and built automated evaluators for parallel programming assignments.",
   },
   {
     company: "Continuum Managed Solutions",
+    logo: "continuum.svg",
     role: "Level 1 NOC Support Engineer",
     period: "Oct 2015 – Jun 2016",
     description: "Troubleshot Windows Server and network services, analyzed event logs, and maintained scripts for diagnostics, patching, and recovery.",
@@ -70,23 +73,34 @@ const education = [
 
 export default function HomePage() {
   const heroRef = useRef(null);
+  const experienceRef = useRef(null);
 
   useEffect(() => {
     const hero = heroRef.current;
+    const cards = Array.from(experienceRef.current.children);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = null;
 
-    function updateArtwork() {
+    function updateScrollAnimation() {
       frame = null;
       const { top, height } = hero.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, (hero.offsetTop - top) / height || 0));
+      const viewportHeight = window.innerHeight;
+      const cardProgress = cards.map((card) => {
+        const { top: cardTop } = card.getBoundingClientRect();
+        return Math.min(1, Math.max(0, (.96 * viewportHeight - cardTop) / (.32 * viewportHeight)));
+      });
+
       hero.style.setProperty("--hero-shift", `${progress * -16}%`);
       hero.style.setProperty("--hero-scale", 1 + progress * .26);
+      cards.forEach((card, index) => {
+        card.style.setProperty("--card-enter", cardProgress[index]);
+      });
     }
 
     function queueUpdate() {
       if (!reducedMotion.matches && frame === null) {
-        frame = window.requestAnimationFrame(updateArtwork);
+        frame = window.requestAnimationFrame(updateScrollAnimation);
       }
     }
 
@@ -95,6 +109,7 @@ export default function HomePage() {
       frame = null;
       hero.style.removeProperty("--hero-shift");
       hero.style.removeProperty("--hero-scale");
+      cards.forEach((card) => card.style.removeProperty("--card-enter"));
       queueUpdate();
     }
 
@@ -129,16 +144,21 @@ export default function HomePage() {
         <div className="section-heading" data-reveal>
           <h2 id="experience-title">Experience.</h2>
         </div>
-        <ol className="experience-list">
-          {experience.map(({ company, role, period, description }) => (
-            <li key={`${company}-${role}`} data-reveal>
-              <div>
-                <h3>{company}</h3>
-                <p className="experience-period">{period}</p>
-              </div>
-              <div>
-                <p className="experience-role">{role}</p>
-                <p className="experience-description">{description}</p>
+        <ol ref={experienceRef} className="experience-list">
+          {experience.map(({ company, logo, darkLogoBackground, role, period, description }) => (
+            <li key={`${company}-${role}`}>
+              <div className="experience-card">
+                <div>
+                  <div className={darkLogoBackground ? "experience-logo experience-logo-dark" : "experience-logo"}>
+                    <img src={`${import.meta.env.BASE_URL}logos/${logo}`} alt="" decoding="async" />
+                  </div>
+                  <h3>{company}</h3>
+                  <p className="experience-period">{period}</p>
+                </div>
+                <div>
+                  <p className="experience-role">{role}</p>
+                  <p className="experience-description">{description}</p>
+                </div>
               </div>
             </li>
           ))}
@@ -160,8 +180,8 @@ export default function HomePage() {
               ))}
             </ul>
           </section>
-          <section id="skills" className="skills-section" aria-labelledby="skills-title">
-            <h2 id="skills-title" data-reveal>Technical Skills</h2>
+          <section id="skills" className="skills-section" aria-labelledby="home-skills-title">
+            <h2 id="home-skills-title" data-reveal>Technical Skills</h2>
             <div className="skills-grid">
               {skills.map(([name, icon, stack]) => (
                 <div data-reveal key={name}>

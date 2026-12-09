@@ -11,7 +11,7 @@ export default defineConfig({
       name: "portfolio-route-pages",
       apply: "build",
       async writeBundle({ dir }) {
-        const routes = ["projects", ...data.projectsPage.map(({ category }) => `projects/${category}`)];
+        const routes = ["skills", "projects", ...data.projectsPage.map(({ category }) => `projects/${category}`)];
         await Promise.all(routes.map(async (route) => {
           const directory = join(dir, route);
           await mkdir(directory, { recursive: true });
